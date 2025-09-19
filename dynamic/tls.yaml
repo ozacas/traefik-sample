@@ -1,0 +1,9 @@
+---
+
+tls: 
+  certificates:
+    - certFile: /etc/traefik/tls/n8n.crt
+      keyFile: /etc/traefik/tls/n8n.key
+  options:
+    default:
+      minVersion: VersionTLS12

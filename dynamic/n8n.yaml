@@ -1,0 +1,40 @@
+
+---
+
+http:
+  routers:
+    n8n:
+      rule: "Host(`n8n.lan`)"
+      service: n8n
+      entryPoints:
+        - web-secure
+      middlewares:
+        - strip_prefixes
+
+    api:
+      rule: "Host(`n8n.lan`) && (PathPrefix(`/api`) || PathPrefix(`/dashboard`) )"
+      service: api@internal
+      entryPoints:
+        - web-secure
+
+    metrics:
+      rule: "Host(`n8n.lan`) && PathPrefix(`/metrics`)"
+      service: prometheus@internal
+      entryPoints:
+        - web-secure
+
+  middlewares:
+    strip_prefixes:
+      stripPrefix:
+        prefixes:
+          - "/n8n"
+
+  services:
+    whoami:
+      loadBalancer:
+        servers:
+          - url: "http://172.23.0.3:2001"
+    n8n:
+      loadBalancer:
+        servers:
+          - url: "http://192.168.2.136:9999/"

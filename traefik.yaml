@@ -1,0 +1,45 @@
+---
+
+global:
+  checkNewVersion: false
+  sendAnonymousUsage: false
+
+api:
+  debug: true
+  dashboard: true
+  insecure: true
+
+accessLog:
+  # JSON format
+  format: json
+  filePath: /tmp/access.json
+  # Filter on status codes, retry attempts and minimal duration
+  fields:
+    # Keep all the fields by default
+    defaultMode: keep
+
+entryPoints:
+  web:
+    address: :8888
+    http:
+      redirections:
+        entryPoint:
+          scheme: https
+          to: web-secure
+  web-secure:
+    address: :9443
+    http:
+      tls: true
+    observability:
+      accessLogs: true
+      metrics: true
+      tracing: true
+
+providers:
+  file:
+    directory: "/etc/traefik/dynamic"
+    watch: true
+
+metrics:
+  prometheus:
+    manualRouting: true
